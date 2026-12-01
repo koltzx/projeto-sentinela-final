@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consultório • Prontuário médico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="/js/brand.js"></script>
+<script src="/js/ui.js"></script>
+<link rel="stylesheet" href="css/toast.css">
+<style>
+:root{--acc:#6366f1;--acc2:#8b5cf6;--tx:#0f172a;--mut:#64748b;--bd:#e0e7ff;--card:#fff;--top:0px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--tx);background:#f5f3ff}
+button{font:inherit;cursor:pointer}input,select,textarea{font:inherit;color:var(--tx)}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes pulseR{0%,100%{box-shadow:0 0 0 0 #ef444499}50%{box-shadow:0 0 0 8px #ef444400}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
+@keyframes blink{50%{opacity:.35}}
+.shell{display:grid;grid-template-columns:370px minmax(0,1fr);min-height:calc(100vh - var(--top))}
+@media(max-width:980px){.shell{grid-template-columns:1fr}.q{position:static!important;height:auto!important}}
+/* ===== fila (painel escuro) ===== */
+.q{position:sticky;top:var(--top);height:calc(100vh - var(--top));overflow-y:auto;padding:18px;color:#e2e8f0;background:linear-gradient(180deg,#0b1020,#171a40 70%,#241a55)}
+.q h2{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}.q h2 .sp{flex:1}
+.q .in{background:#ffffff12;border:1px solid #ffffff26;color:#fff}
+.in{width:100%;padding:10px 13px;border:1.5px solid #c7d2fe;border-radius:12px;background:#fff;transition:border-color .2s,box-shadow .2s}
+.in:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px #6366f12e}
+.lb{display:block;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.fl{display:flex;gap:6px;margin:12px 0}
+.fl button{flex:1;border:1px solid #ffffff2a;background:#ffffff0d;color:#cbd5e1;border-radius:10px;padding:7px 4px;font-size:12px;font-weight:700;transition:all .2s}
+.fl button.on{background:#fff;color:#1e1b4b;transform:scale(1.04)}
+.qc{position:relative;padding:13px 13px 13px 16px;border-radius:16px;margin-bottom:10px;background:#ffffff0f;border:1px solid #ffffff1a;overflow:hidden;animation:slideL .4s both;transition:transform .2s,background .2s}
+.qc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--r)}
+.qc:hover{transform:translateX(4px);background:#ffffff1a}.qc.on{background:#ffffff26;border-color:#a5b4fc}
+.qc.vermelho{animation:slideL .4s both,pulseR 2s infinite}
+.qc b{font-size:15px}.qc small{color:#a5b4fc}
+.mv{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+.mv span{font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:#ffffff14}.mv span.n1{background:#f59e0b44;color:#fde68a}.mv span.n2{background:#ef444455;color:#fecaca}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--c,#64748b) 18%,transparent);color:var(--c,#64748b)}
+.q .chip{background:color-mix(in srgb,var(--c) 30%,transparent);color:#fff}
+.btn{position:relative;overflow:hidden;border:0;border-radius:12px;padding:10px 16px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--acc2),var(--acc));box-shadow:0 10px 20px -10px var(--acc);transition:transform .15s,filter .2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn:active{transform:scale(.96)}.btn:disabled{opacity:.5;pointer-events:none}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:10px}.btn.ghost{background:#eef2ff;color:var(--acc);box-shadow:none;border:1px solid var(--bd)}
+.btn.tv{background:linear-gradient(135deg,#22c55e,#15803d)}.btn.bad{background:linear-gradient(135deg,#ef4444,#b91c1c)}.btn.ok{background:linear-gradient(135deg,#22c55e,#15803d)}
+.q .btn.ghost{background:#ffffff14;color:#e0e7ff;border-color:#ffffff2a}
+.rip{position:absolute;border-radius:50%;width:40px;height:40px;margin:-20px;background:#fff6;transform:scale(0);animation:rp .6s linear;pointer-events:none}@keyframes rp{to{transform:scale(4);opacity:0}}
+/* ===== prontuário ===== */
+.mn{padding:20px;min-width:0}
+.pn{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 14px 30px -24px #4f46e5;animation:up .45s both}
+.pn h3{margin:0 0 12px;font-size:15px}
+.ph{position:relative;overflow:hidden;color:#fff;border-radius:24px;padding:20px 22px;margin-bottom:16px;background:linear-gradient(120deg,#4338ca,#7c3aed 60%,#a855f7);box-shadow:0 20px 40px -24px #6d28d9;animation:up .45s both}
+.ph::after{content:"";position:absolute;right:-50px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(#fff3,transparent 65%)}
+.ph .av{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;font-weight:800;font-size:22px;background:#ffffff2e;flex-shrink:0}
+.ph .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:relative;z-index:1}
+.ph .chip{background:#ffffff2e;color:#fff}.tmr{font-variant-numeric:tabular-nums;font-weight:800;font-size:18px;padding:6px 14px;border-radius:12px;background:#0000002e}.tmr i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#4ade80;margin-right:8px;animation:blink 1.2s infinite}
+.al{display:flex;gap:12px;align-items:center;padding:13px 16px;border-radius:16px;margin-bottom:16px;color:#7f1d1d;background:#fee2e2;border:2px solid #fca5a5;font-weight:600;animation:pop .4s both,pulseR 2s infinite}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin-bottom:16px}
+.v{padding:12px;border-radius:16px;background:#fff;border:2px solid var(--bd);text-align:center;animation:pop .4s both}
+.v small{display:block;color:var(--mut);font-size:11px;font-weight:700}.v b{font-size:22px;letter-spacing:-.02em}.v.n1{border-color:#fcd34d;background:#fffbeb}.v.n2{border-color:#fca5a5;background:#fef2f2}.v em{font-style:normal;font-size:11px;color:var(--mut)}
+.tabs{display:flex;gap:6px;padding:5px;border-radius:16px;background:#e0e7ff;margin-bottom:16px;overflow-x:auto}
+.tabs button{flex:1;white-space:nowrap;border:0;background:none;padding:10px 14px;border-radius:12px;font-weight:700;color:#4f46e5;transition:all .25s}
+.tabs button.on{background:#fff;box-shadow:0 6px 14px -8px #4f46e5;transform:scale(1.03)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.g2{grid-template-columns:1fr}}
+.tg{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.tag{border:1.5px solid #c7d2fe;background:#fff;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:600;color:#4338ca;transition:all .2s}
+.tag:hover{background:var(--acc);color:#fff;border-color:var(--acc);transform:translateY(-2px)}
+.rx{display:grid;grid-template-columns:1.3fr 1.3fr .8fr auto;gap:8px;align-items:end}@media(max-width:860px){.rx{grid-template-columns:1fr 1fr}}
+.rxi{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;margin-top:8px;background:#f8faff;border:1.5px solid var(--bd);animation:slideL .3s both}
+.rxi.conf{background:#fef2f2;border-color:#fca5a5}.rxi .n{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--acc);flex-shrink:0}
+.bar{position:sticky;bottom:12px;display:flex;gap:10px;flex-wrap:wrap;padding:12px;border-radius:18px;background:#ffffffcc;backdrop-filter:blur(14px);border:1px solid var(--bd);box-shadow:0 20px 40px -20px #4f46e5;z-index:5}
+.tl{position:relative;padding-left:32px}.tl::before{content:"";position:absolute;left:12px;top:6px;bottom:6px;width:3px;border-radius:3px;background:linear-gradient(var(--acc),var(--acc2))}
+.ev{position:relative;margin-bottom:14px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid var(--bd);animation:slideL .4s both}
+.ev::before{content:"";position:absolute;left:-26px;top:16px;width:15px;height:15px;border-radius:50%;background:#fff;border:4px solid var(--acc)}
+.ex{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;border:1.5px solid var(--bd);background:#fff;cursor:pointer;transition:all .2s;font-weight:600}
+.ex:hover{border-color:var(--acc)}.ex input{width:auto;margin:0;accent-color:var(--acc)}.ex:has(input:checked){background:#eef2ff;border-color:var(--acc)}
+.vazio{text-align:center;padding:60px 20px;color:var(--mut)}.vazio .e{font-size:64px;display:block;animation:floaty 3.5s ease-in-out infinite}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:22px;text-align:left}
+.st div{padding:16px;border-radius:18px;background:#fff;border:1px solid var(--bd);animation:up .5s both}.st b{font-size:30px;display:block;color:var(--acc)}
+/* modal de alta */
+.mo{display:none;position:fixed;inset:0;z-index:100;background:#0b102099;backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px}
+.mc{width:100%;max-width:680px;max-height:92vh;overflow:auto;background:#fff;border-radius:24px;padding:26px;animation:pop .3s both;box-shadow:0 40px 80px -20px #000a}
+.mc h2{margin:0 0 4px}.mc .lb{margin-top:12px}
+</style>
+</head>
+<body>
+<header id="topbar" data-icon="👨‍⚕️" data-title="Consultório" data-sub="Prontuário e prescrição" data-tv="1"></header>
+
+<div class="shell">
+  <aside class="q">
+    <h2>📋 Fila de atendimento <span class="sp"></span><span class="chip" id="qtd" style="--c:#6366f1">0</span></h2>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:12px"><label style="font-size:12px;font-weight:700;color:#a5b4fc;white-space:nowrap">Meu consultório</label><input class="in" id="cons" value="01" style="width:70px;text-align:center;font-weight:800;padding:8px"></div>
+    <div class="fl" id="fl"></div>
+    <button class="btn" id="prox" style="width:100%;margin-bottom:14px">📣 Chamar próximo da fila</button>
+    <div id="fila"></div>
+  </aside>
+  <main class="mn" id="main"></main>
+</div>
+
+<div class="mo" id="modalAlta">
+  <div class="mc">
+    <h2>📋 Alta do paciente</h2><p style="margin:0;color:var(--mut)"><b id="altaPaciente"></b></p>
+    <div class="g2"><div><label class="lb">Data da alta</label><input class="in" type="date" id="altaData"></div><div><label class="lb">Horário</label><input class="in" type="time" id="altaHora"></div></div>
+    <label class="lb">Diagnóstico final</label><input class="in" id="altaDiagnostico" placeholder="Informe o diagnóstico final">
+    <label class="lb">Condição do paciente na alta</label>
+    <select class="in" id="altaCondicao"><option value="">Selecione</option><option>Estável</option><option>Boa</option><option>Melhorado</option><option>Recuperado</option><option value="Encaminhado">Encaminhado para outro serviço</option></select>
+    <label class="lb">Medicação / prescrição</label><textarea class="in" id="altaMedicacao" rows="3" placeholder="Medicamentos, doses e horários"></textarea>
+    <label class="lb">Orientações ao paciente</label><textarea class="in" id="altaOrientacoes" rows="3" placeholder="Cuidados e orientações"></textarea>
+    <label class="lb">Retorno / acompanhamento</label><input class="in" id="altaRetorno" placeholder="Ex.: Retorno em 7 dias">
+    <label class="lb">Observações</label><textarea class="in" id="altaObservacoes" rows="2"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px"><button class="btn ghost" id="altaCancela">Cancelar</button><button class="btn ok" id="altaOk">✅ Confirmar alta e gerar PDF</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+const $ = (s, r = document) => r.querySelector(s);
+if (window.self === window.top) document.documentElement.style.setProperty("--top", "64px");
+let SESS = null; try { SESS = JSON.parse(sessionStorage.getItem("sent_user")); } catch (_) {}
+const TOK = SESS && SESS.token, MEDICO = SESS ? SESS.usuario : "";
+const SINT = { dor_cabeca: "Dor de cabeça", dor_abdominal: "Dor abdominal", dor_leve: "Dor leve", resfriado: "Resfriado", coriza: "Coriza", tosse: "Tosse", febre: "Febre", vomito: "Vômito", diarreia: "Diarreia", trauma: "Trauma / queda", falta_ar_moderada: "Falta de ar moderada", falta_ar_grave: "Falta de ar grave", infarto: "Suspeita de infarto", avc: "Suspeita de AVC", convulsao: "Convulsão", hemorragia: "Hemorragia", outro: "Outro motivo" };
+const RC = { vermelho: "#ef4444", amarelo: "#f59e0b", verde: "#22c55e" }, PESO = { vermelho: 0, amarelo: 1, verde: 2 };
+const DX = ["Virose", "Gripe / resfriado", "Faringite", "Gastroenterite", "Infecção urinária", "Hipertensão", "Lombalgia", "Cefaleia", "Crise de asma"];
+const POS = ["1 comp. de 8/8h", "1 comp. de 12/12h", "1 comp. ao dia", "1 comp. se dor ou febre", "20 gotas de 6/6h", "5 ml de 8/8h"];
+const DUR = ["1 dia", "3 dias", "5 dias", "7 dias", "10 dias", "Uso contínuo"];
+const EXAMES = ["Hemograma completo", "Glicemia", "Colesterol e triglicérides", "Urina tipo 1", "Raio-X", "Eletrocardiograma", "Ultrassonografia", "Tomografia", "Teste rápido (COVID/Influenza)"];
+const CONFLITOS = { penicilina: ["penicilina", "amoxicilina", "ampicilina"], dipirona: ["dipirona", "metamizol"], aas: ["aas", "aspirina", "acetilsalicílico"], aspirina: ["aas", "aspirina", "acetilsalicílico"], ibuprofeno: ["ibuprofeno"], látex: [] };
+let fila = [], consultas = [], meds = [], sel = null, tab = "consulta", presc = [], dx = {}, filtro = "todos", t0 = 0, exames = [], senhas = {};
+
+const minutos = (iso) => Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+const hhmm = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`);
+const nomeIgual = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+const temAlergia = (t) => t && !/^\s*(nenhuma|não|nao|—|-|n\/a|sem)/i.test(t);
+function conflita(med, alergia) {
+  const m = String(med).toLowerCase(), a = String(alergia || "").toLowerCase();
+  return a.split(/[,;/\n]| e /).map((x) => x.trim()).filter((x) => x.length >= 4).some((x) => (CONFLITOS[x] || [x]).some((k) => m.includes(k)));
+}
+function nv(k, v) { // nível de cada sinal vital
+  if (v === null || v === undefined || v === "") return 0;
+  const f = { temperatura: (x) => (x >= 39 || x < 35 ? 2 : x >= 38 ? 1 : 0), spo2: (x) => (x < 90 ? 2 : x < 94 ? 1 : 0), fc: (x) => (x < 40 || x > 140 ? 2 : x < 50 || x >= 120 ? 1 : 0),
+    fr: (x) => (x > 30 || x < 8 ? 2 : x >= 25 ? 1 : 0), pas: (x) => (x < 90 || x >= 200 ? 2 : x >= 180 || x < 100 ? 1 : 0), glicemia: (x) => (x < 54 || x > 400 ? 2 : x < 70 || x >= 250 ? 1 : 0), dor: (x) => (x >= 7 ? 1 : 0) }[k];
+  return f ? f(Number(v)) : 0;
+}
+
+// ---------- dados ----------
+async function carregar() {
+  try {
+    const [t, p, c] = await Promise.all([fetch("/triagens").then((r) => r.json()), fetch("/pacientes").then((r) => r.json()), fetch("/medicacoes").then((r) => r.json())]);
+    senhas = {}; p.forEach((x) => { senhas[x.id] = x.senha; });
+    consultas = c;
+    fila = t.filter((x) => (!x.status || x.status === "aguardando_medico") && Date.now() - new Date(x.createdAt) < 864e5)
+      .sort((a, b) => (PESO[a.risco] ?? 3) - (PESO[b.risco] ?? 3) || String(a.createdAt).localeCompare(String(b.createdAt)));
+    renderFila(); if (!sel) renderMain();
+  } catch (_) { $("#fila").innerHTML = `<div style="text-align:center;color:#fca5a5;padding:20px">❌ Erro ao carregar a fila.</div>`; }
+}
+fetch("/lista-medicacoes").then((r) => r.json()).then((d) => (meds = d)).catch(() => {});
+
+// ---------- fila ----------
+function renderFila() {
+  $("#qtd").textContent = fila.length;
+  const cnt = (r) => fila.filter((x) => x.risco === r).length;
+  $("#fl").innerHTML = [["todos", "Todos", fila.length], ["vermelho", "🔴", cnt("vermelho")], ["amarelo", "🟡", cnt("amarelo")], ["verde", "🟢", cnt("verde")]]
+    .map((f) => `<button class="${filtro === f[0] ? "on" : ""}" data-f="${f[0]}">${f[1]} ${f[2]}</button>`).join("");
+  $("#fl").querySelectorAll("button").forEach((b) => (b.onclick = () => { filtro = b.dataset.f; renderFila(); }));
+  const l = fila.filter((x) => filtro === "todos" || x.risco === filtro);
+  $("#fila").innerHTML = l.length ? l.map((t, i) => {
+    const m = minutos(t.createdAt), sn = senhas[t.pacienteId], vit = [["🌡", "temperatura", t.temperatura, "°"], ["💨", "spo2", t.spo2, "%"], ["❤️", "fc", t.fc, ""], ["🩸", "pas", t.pas, ""]].filter((v) => v[2] !== null && v[2] !== undefined && v[2] !== "");
+    return `<div class="qc ${t.risco === "vermelho" ? "vermelho" : ""} ${sel && sel.id === t.id ? "on" : ""}" style="--r:${RC[t.risco] || "#94a3b8"};animation-delay:${Math.min(i, 8) * 45}ms">
+      <div style="display:flex;align-items:center;gap:8px"><b style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.nome)}</b>${sn ? `<span class="chip" style="--c:#6366f1">${esc(sn)}</span>` : ""}</div>
+      <div style="margin:5px 0"><span class="chip" style="--c:${RC[t.risco] || "#64748b"}">${esc(t.risco || "—")}</span> <small>⏱ ${hhmm(m)} de espera</small></div>
+      <small>${esc(t.queixa || SINT[t.sintoma] || t.sintoma || "Queixa não informada")}</small>
+      ${vit.length ? `<div class="mv">${vit.map((v) => `<span class="n${nv(v[1], v[2])}">${v[0]} ${esc(v[2])}${v[3]}</span>`).join("")}</div>` : ""}
+      <div style="display:flex;gap:6px;margin-top:8px"><button class="btn sm" data-a="${t.id}">👨‍⚕️ Atender</button><button class="btn tv sm" data-t="${t.id}" title="Chamar na TV">📺</button></div></div>`; }).join("")
+    : `<div style="text-align:center;padding:36px 10px;color:#a5b4fc"><div style="font-size:40px">☕</div>Nenhum paciente na fila.</div>`;
+  $("#fila").querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => atender(fila.find((x) => String(x.id) === b.dataset.a))));
+  $("#fila").querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => chamar(fila.find((x) => String(x.id) === b.dataset.t).nome)));
+}
+async function chamar(nome) {
+  const n = $("#cons").value || "01";
+  const r = await fetch("/tv/chamar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ localTipo: "CONSULTÓRIO", localNumero: n, paciente: nome }) });
+  r.ok ? toast(`✅ ${nome} chamado(a) na TV — Consultório ${n}`, "ok") : toast("❌ Erro ao chamar paciente", "err");
+}
+$("#prox").onclick = async () => { if (!fila.length) return toast("⚠️ Nenhum paciente na fila.", "warn"); const t = fila[0]; await chamar(t.nome); atender(t); };
+
+// ---------- atendimento ----------
+function atender(t) {
+  sel = t; tab = "consulta"; presc = []; dx = { diag: "", cid: "", obs: "", retorno: "" }; t0 = Date.now(); exames = [];
+  renderFila(); renderMain(); if (TOK) carregarExames();
+  if (temAlergia(t.alergia)) toast(`⚠️ Paciente com alergia: ${t.alergia}`, "warn");
+}
+async function carregarExames() {
+  try { const r = await fetch("/app-api/colecao/exames", { headers: { "x-token": TOK } }); if (r.ok) exames = (await r.json()).filter((e) => sel && nomeIgual(e.paciente, sel.nome)); if (tab === "exames") renderTab(); } catch (_) {}
+}
+function renderMain() {
+  const m = $("#main");
+  if (!sel) {
+    const hoje = new Date().toDateString(), feitos = consultas.filter((c) => new Date(c.createdAt).toDateString() === hoje).length;
+    m.innerHTML = `<div class="pn vazio" style="margin-top:20px"><span class="e">🩺</span><h2 style="margin:10px 0 4px;color:var(--tx)">Consultório livre</h2><p>Selecione um paciente na fila ou chame o próximo.<br>A fila é ordenada pela gravidade da triagem.</p>
+      <div class="st"><div style="animation-delay:.05s"><b>${fila.length}</b>Na fila</div><div style="animation-delay:.1s"><b style="color:#ef4444">${fila.filter((x) => x.risco === "vermelho").length}</b>Casos vermelhos</div><div style="animation-delay:.15s"><b style="color:#16a34a">${feitos}</b>Atendidos hoje</div></div></div>`;
+    return;
+  }
+  const t = sel, sn = senhas[t.pacienteId];
+  const bmi = t.peso && t.altura ? (t.peso / Math.pow(t.altura / 100, 2)).toFixed(1) : null;
+  const V = [["Temperatura", "temperatura", t.temperatura, "°C"], ["Pressão", "pas", t.pas ? `${t.pas}/${t.pad ?? "—"}` : null, "mmHg", t.pas], ["Freq. card.", "fc", t.fc, "bpm"], ["Freq. resp.", "fr", t.fr, "irpm"], ["Saturação", "spo2", t.spo2, "%"], ["Glicemia", "glicemia", t.glicemia, "mg/dL"], ["Dor", "dor", t.dor, "/10"], ["IMC", "imc", bmi, "kg/m²"]]
+    .filter((v) => v[2] !== null && v[2] !== undefined && v[2] !== "");
+  m.innerHTML = `
+    <div class="ph"><div class="row"><div class="av">${esc((t.nome || "?").trim().slice(0, 2).toUpperCase())}</div>
+      <div style="flex:1;min-width:200px"><div style="font-size:24px;font-weight:800;letter-spacing:-.02em">${esc(t.nome)}</div>
+        <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap"><span class="chip" style="background:${RC[t.risco] || "#64748b"}">Risco ${esc(t.risco)}</span>${sn ? `<span class="chip">Senha ${esc(sn)}</span>` : ""}<span class="chip">${esc(SINT[t.sintoma] || t.sintoma || "—")}</span>${(t.comorbidades || []).map((c) => `<span class="chip">${esc(c)}</span>`).join("")}</div></div>
+      <div class="tmr"><i></i><span id="tmr">00:00</span></div>
+      <button class="btn sm tv" id="hTv">📺 Chamar</button><button class="btn sm ghost" id="hX">✕ Fechar</button></div></div>
+    ${temAlergia(t.alergia) ? `<div class="al"><span style="font-size:26px">⚠️</span><div>ALERGIA: ${esc(t.alergia)}<div style="font-weight:500;font-size:13px">O sistema avisa ao prescrever medicamentos relacionados.</div></div></div>` : ""}
+    ${V.length ? `<div class="vs">${V.map((v, i) => `<div class="v n${v[1] === "imc" ? (v[2] < 18.5 || v[2] >= 30 ? 1 : 0) : nv(v[1], v[4] !== undefined ? v[4] : v[2])}" style="animation-delay:${i * 40}ms"><small>${v[0]}</small><b>${esc(v[2])}</b> <em>${v[3]}</em></div>`).join("")}</div>` : ""}
+    <div class="tabs" id="tabs"></div><div id="tab"></div>`;
+  $("#hTv").onclick = () => chamar(t.nome); $("#hX").onclick = () => { sel = null; renderFila(); renderMain(); };
+  renderTabs();
+}
+setInterval(() => { const e = $("#tmr"); if (e && sel) { const s = Math.floor((Date.now() - t0) / 1000); e.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; } }, 1000);
+
+function histDe(n) { return consultas.filter((c) => nomeIgual(c.paciente, n)).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))); }
+function renderTabs() {
+  const h = histDe(sel.nome).length;
+  $("#tabs").innerHTML = [["consulta", "📝 Consulta"], ["triagem", "🩺 Triagem"], ["historico", `📚 Histórico (${h})`], ["exames", "🧪 Exames"]].map((x) => `<button class="${tab === x[0] ? "on" : ""}" data-t="${x[0]}">${x[1]}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach((b) => (b.onclick = () => { salvarForm(); tab = b.dataset.t; renderTabs(); }));
+  renderTab();
+}
+function salvarForm() { const g = (id) => $("#" + id); if (g("diag")) { dx.diag = g("diag").value; dx.cid = g("cid").value; dx.obs = g("obs").value; dx.retorno = g("ret").value; } }
+
+function renderTab() {
+  const el = $("#tab"), t = sel;
+  if (tab === "consulta") {
+    el.innerHTML = `
+      <div class="pn"><h3>🔎 Diagnóstico</h3><div class="g2"><div style="grid-column:span 2"><label class="lb">Diagnóstico / hipótese diagnóstica</label><input class="in" id="diag" value="${esc(dx.diag)}" placeholder="Descreva o diagnóstico"></div></div>
+        <div class="tg">${DX.map((d) => `<button class="tag" data-dx="${esc(d)}">${esc(d)}</button>`).join("")}</div>
+        <div class="g2"><div><label class="lb">CID-10 (opcional)</label><input class="in" id="cid" value="${esc(dx.cid)}" placeholder="Ex.: J06.9" maxlength="12"></div>
+        <div><label class="lb">Retorno</label><select class="in" id="ret">${["", "Retorno em 3 dias", "Retorno em 7 dias", "Retorno em 15 dias", "Retorno em 30 dias", "Retornar se piora dos sintomas"].map((r) => `<option ${dx.retorno === r ? "selected" : ""}>${r}</option>`).join("")}</select></div></div></div>
+      <div class="pn"><h3>💊 Prescrição</h3>
+        <div class="rx"><div><label class="lb">Medicamento</label><select class="in" id="rmed"><option value="">Selecione…</option>${meds.map((m) => `<option>${esc(m)}</option>`).join("")}</select></div>
+          <div><label class="lb">Posologia</label><input class="in" id="rpos" list="lpos" placeholder="Ex.: 1 comp. de 8/8h"><datalist id="lpos">${POS.map((p) => `<option>${p}</option>`).join("")}</datalist></div>
+          <div><label class="lb">Duração</label><select class="in" id="rdur">${DUR.map((d) => `<option>${d}</option>`).join("")}</select></div><button class="btn" id="radd" style="height:42px">＋ Adicionar</button></div>
+        <div id="rxl"></div></div>
+      <div class="pn"><h3>🗒️ Conduta e observações</h3><textarea class="in" id="obs" rows="4" placeholder="Evolução, conduta, orientações…">${esc(dx.obs || t.observacao || "")}</textarea></div>
+      <div class="bar"><button class="btn" id="bSalvar">💾 ${t.salvo ? "Atualizar" : "Salvar"} consulta</button><button class="btn bad" id="bAlta">📋 Dar alta</button><span style="flex:1"></span>${t.salvo ? `<span class="chip" style="--c:#16a34a;align-self:center">✓ consulta salva</span>` : ""}</div>`;
+    el.querySelectorAll("[data-dx]").forEach((b) => (b.onclick = () => { $("#diag").value = b.dataset.dx; }));
+    $("#radd").onclick = adicionarMed; $("#bSalvar").onclick = () => salvarConsulta(); $("#bAlta").onclick = abrirAlta; renderRx();
+  } else if (tab === "triagem") {
+    el.innerHTML = `<div class="pn"><h3>🩺 Dados da triagem de enfermagem</h3>
+      <div class="g2"><div><label class="lb">Queixa</label><p style="margin:0">${esc(t.queixa || SINT[t.sintoma] || "—")}</p></div><div><label class="lb">Triagem realizada às</label><p style="margin:0">${new Date(t.createdAt).toLocaleString("pt-BR")}</p></div>
+      <div><label class="lb">Medicações em uso</label><p style="margin:0">${esc(t.medicacoesUso || "Nenhuma informada")}</p></div><div><label class="lb">Comorbidades</label><p style="margin:0">${(t.comorbidades || []).length ? esc(t.comorbidades.join(", ")) : "Nenhuma informada"}</p></div>
+      <div style="grid-column:span 2"><label class="lb">Observação da enfermagem</label><p style="margin:0">${esc(t.observacao || "Nenhuma")}</p></div></div></div>
+      <div class="pn"><h3>🚦 Por que risco ${esc(t.risco)}?</h3>${(t.motivos || ["Classificação registrada sem detalhamento (triagem antiga)"]).map((m) => `<div class="rxi"><span>${t.risco === "vermelho" ? "🔴" : t.risco === "amarelo" ? "🟡" : "🟢"}</span>${esc(m)}</div>`).join("")}</div>`;
+  } else if (tab === "historico") {
+    const h = histDe(t.nome);
+    el.innerHTML = h.length ? `<div class="tl">${h.map((c, i) => `<div class="ev" style="animation-delay:${Math.min(i, 8) * 50}ms"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(c.diagnostico || "Consulta")}</b>${c.cid ? `<span class="chip" style="--c:#6366f1">${esc(c.cid)}</span>` : ""}<span style="flex:1"></span><small style="color:var(--mut)">${new Date(c.createdAt).toLocaleString("pt-BR")}</small></div>
+      ${(c.prescricao || []).length ? c.prescricao.map((p) => `<div style="font-size:13px;margin-top:4px">💊 <b>${esc(p.nome)}</b> — ${esc(p.posologia)} ${p.duracao ? "(" + esc(p.duracao) + ")" : ""}</div>`).join("") : c.medicacao ? `<div style="font-size:13px;margin-top:4px">💊 ${esc(c.medicacao)}</div>` : ""}${c.obs ? `<div style="font-size:13px;color:var(--mut);margin-top:4px">${esc(c.obs)}</div>` : ""}</div>`).join("")}</div>`
+      : `<div class="pn vazio" style="padding:40px"><span class="e" style="font-size:48px">📚</span>Primeiro atendimento deste paciente.</div>`;
+  } else {
+    el.innerHTML = `<div class="pn"><h3>🧪 Solicitar exames</h3>${TOK ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">${EXAMES.map((x) => `<label class="ex"><input type="checkbox" value="${esc(x)}">${esc(x)}</label>`).join("")}</div>
+      <label class="lb" style="margin-top:14px">Indicação clínica</label><input class="in" id="exobs" placeholder="Justificativa / suspeita"><button class="btn" id="exok" style="margin-top:12px">🧪 Solicitar selecionados</button>`
+      : `<p style="color:var(--mut)">Para solicitar exames, entre pelo <b>portal da equipe</b> (login com seu usuário).</p>`}</div>
+      <div class="pn"><h3>📋 Exames deste paciente</h3>${exames.length ? exames.map((e) => `<div class="rxi"><span>🧪</span><div style="flex:1"><b>${esc(e.exame)}</b><div style="font-size:12px;color:var(--mut)">${new Date(e.createdAt).toLocaleString("pt-BR")}</div>${e.resultado ? `<div style="font-size:13px">📝 ${esc(e.resultado)}</div>` : ""}</div><span class="chip" style="--c:${e.status === "pronto" ? "#16a34a" : "#f59e0b"}">${esc(e.status)}</span></div>`).join("") : `<p style="color:var(--mut)">Nenhum exame solicitado.</p>`}</div>`;
+    if ($("#exok")) $("#exok").onclick = async () => {
+      const ch = [...el.querySelectorAll(".ex input:checked")].map((i) => i.value);
+      if (!ch.length) return toast("⚠️ Marque ao menos um exame.", "warn");
+      let ok = 0;
+      for (const x of ch) { const r = await fetch("/app-api/colecao/exames", { method: "POST", headers: { "Content-Type": "application/json", "x-token": TOK }, body: JSON.stringify({ paciente: t.nome, exame: x, solicitante: MEDICO, obs: $("#exobs").value }) }); if (r.ok) ok++; }
+      toast(ok ? `✅ ${ok} exame(s) solicitado(s)` : "❌ Não foi possível solicitar", ok ? "ok" : "err"); await carregarExames();
+    };
+  }
+}
+
+// ---------- prescrição ----------
+function adicionarMed() {
+  const nome = $("#rmed").value, pos = $("#rpos").value.trim(), dur = $("#rdur").value;
+  if (!nome) return toast("⚠️ Selecione o medicamento.", "warn");
+  if (!pos) return toast("⚠️ Informe a posologia.", "warn");
+  if (conflita(nome, sel.alergia) && !confirm(`⚠️ ALERGIA: o paciente relatou "${sel.alergia}".\n\n${nome} pode ser incompatível. Prescrever mesmo assim?`)) return;
+  if (presc.some((p) => p.nome === nome)) return toast("⚠️ Medicamento já adicionado.", "warn");
+  presc.push({ nome, posologia: pos, duracao: dur }); $("#rpos").value = ""; $("#rmed").value = ""; renderRx();
+}
+function renderRx() {
+  const l = $("#rxl"); if (!l) return;
+  l.innerHTML = presc.length ? presc.map((p, i) => `<div class="rxi ${conflita(p.nome, sel.alergia) ? "conf" : ""}"><div class="n">${i + 1}</div><div style="flex:1"><b>${esc(p.nome)}</b><div style="font-size:13px;color:var(--mut)">${esc(p.posologia)} • ${esc(p.duracao)}</div></div>
+    ${conflita(p.nome, sel.alergia) ? `<span class="chip" style="--c:#dc2626">⚠️ alergia</span>` : ""}<button class="btn sm ghost" data-rm="${i}">✕</button></div>`).join("") : `<p style="color:var(--mut);margin:12px 0 0">Nenhum medicamento prescrito. A consulta pode ser salva sem prescrição.</p>`;
+  l.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { presc.splice(Number(b.dataset.rm), 1); renderRx(); }));
+}
+const prescTxt = () => presc.map((p) => `${p.nome} — ${p.posologia} (${p.duracao})`).join("; ");
+
+// ---------- salvar / alta ----------
+async function salvarConsulta(extra) {
+  salvarForm(); const t = sel;
+  const diag = (extra && extra.diag) || dx.diag.trim();
+  if (!diag) { toast("⚠️ Informe o diagnóstico.", "warn"); return false; }
+  try {
+    const r = await fetch("/consulta", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paciente: t.nome, diagnostico: diag, cid: dx.cid, retorno: (extra && extra.retorno) || dx.retorno,
+      medicacao: (extra && extra.med) || prescTxt(), prescricao: presc, obs: (extra && extra.obs) || dx.obs }) });
+    if (!r.ok) throw new Error();
+    t.salvo = true; toast("✅ Consulta salva. Você pode dar alta ou atualizar.", "ok"); carregar(); if (tab === "consulta") renderTab(); return true;
+  } catch (_) { toast("❌ Erro ao salvar consulta.", "err"); return false; }
+}
+function abrirAlta() {
+  salvarForm(); const a = new Date(), p = (n) => String(n).padStart(2, "0");
+  $("#altaPaciente").textContent = sel.nome;
+  $("#altaData").value = `${a.getFullYear()}-${p(a.getMonth() + 1)}-${p(a.getDate())}`; $("#altaHora").value = `${p(a.getHours())}:${p(a.getMinutes())}`;
+  $("#altaDiagnostico").value = dx.diag; $("#altaMedicacao").value = prescTxt(); $("#altaRetorno").value = dx.retorno; $("#altaOrientacoes").value = ""; $("#altaObservacoes").value = dx.obs;
+  $("#modalAlta").style.display = "flex";
+}
+$("#altaCancela").onclick = () => ($("#modalAlta").style.display = "none");
+$("#modalAlta").onmousedown = (e) => { if (e.target.id === "modalAlta") $("#modalAlta").style.display = "none"; };
+$("#altaOk").onclick = async () => {
+  const d = { paciente: sel.nome, data: $("#altaData").value, hora: $("#altaHora").value, diagnostico: $("#altaDiagnostico").value.trim(), condicao: $("#altaCondicao").value,
+    medicacao: $("#altaMedicacao").value.trim(), orientacoes: $("#altaOrientacoes").value.trim(), retorno: $("#altaRetorno").value.trim(), observacoes: $("#altaObservacoes").value.trim(), medico: MEDICO };
+  if (!d.diagnostico) return toast("⚠️ Informe o diagnóstico final.", "warn");
+  if (!d.condicao) return toast("⚠️ Selecione a condição na alta.", "warn");
+  if (!d.data || !d.hora) return toast("⚠️ Informe data e horário da alta.", "warn");
+  if (!sel.salvo && !(await salvarConsulta({ diag: d.diagnostico, med: d.medicacao, obs: [d.orientacoes, d.observacoes].filter(Boolean).join(" • "), retorno: d.retorno }))) return;
+  if (!gerarPDF(d)) return;
+  try { const h = JSON.parse(localStorage.getItem("historico_altas") || "[]"); h.push({ ...d, id: Date.now() }); localStorage.setItem("historico_altas", JSON.stringify(h)); } catch (_) {}
+  $("#modalAlta").style.display = "none"; toast(`✅ Alta de ${sel.nome} registrada. PDF gerado.`, "ok");
+  sel = null; renderMain(); carregar();
+};
+const fData = (s) => (s ? s.split("-").reverse().join("/") : "Não informada");
+function gerarPDF(d) {
+  if (!window.jspdf || !window.jspdf.jsPDF) { toast("❌ Biblioteca de PDF indisponível. Verifique a conexão.", "err"); return false; }
+  try {
+    const doc = new window.jspdf.jsPDF(); let y = 0;
+    doc.setFillColor(79, 70, 229); doc.rect(0, 0, 210, 34, "F");
+    doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.text("ALTA DO PACIENTE", 20, 16);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.text("Sistema Hospitalar  •  Documento do prontuario", 20, 25);
+    doc.setTextColor(30); y = 48;
+    const campo = (t, v) => {
+      doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(79, 70, 229); doc.text(String(t).toUpperCase(), 20, y); y += 6;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(11); doc.setTextColor(30);
+      const ln = doc.splitTextToSize(String(v || "Nao informado"), 170); doc.text(ln, 20, y); y += ln.length * 5.5 + 7;
+      if (y > 262) { doc.addPage(); y = 20; }
+    };
+    campo("Paciente", d.paciente); campo("Data e horario da alta", `${fData(d.data)} as ${d.hora}`); campo("Diagnostico final", d.diagnostico); campo("Condicao na alta", d.condicao);
+    campo("Medicacao / prescricao", d.medicacao); campo("Orientacoes ao paciente", d.orientacoes); campo("Retorno / acompanhamento", d.retorno); campo("Observacoes", d.observacoes);
+    y = Math.max(y + 10, 245); doc.setDrawColor(150); doc.line(60, y, 150, y); doc.setFontSize(9); doc.setTextColor(100);
+    doc.text(`Medico responsavel: ${d.medico || "____________________"}`, 105, y + 6, { align: "center" });
+    const n = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120); doc.text(`Pagina ${i} de ${n}`, 190, 288, { align: "right" }); }
+    const lim = String(d.paciente || "paciente").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9_-]/g, "_");
+    doc.save(`alta_${lim}_${d.data}_${d.hora.replace(":", "-")}.pdf`); return true;
+  } catch (e) { toast("❌ Erro ao gerar o PDF: " + e.message, "err"); return false; }
+}
+
+document.addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (!b) return; const r = b.getBoundingClientRect(), s = document.createElement("span"); s.className = "rip"; s.style.left = e.clientX - r.left + "px"; s.style.top = e.clientY - r.top + "px"; b.appendChild(s); setTimeout(() => s.remove(), 600); });
+renderMain(); carregar(); setInterval(carregar, 10000);
+})();
+</script>
+<script src="/js/admin-hotkey.js"></script>
+</body>
+</html>

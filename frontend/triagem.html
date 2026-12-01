@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triagem • Estação de Enfermagem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="/js/brand.js"></script>
+<script src="/js/ui.js"></script>
+<link rel="stylesheet" href="css/toast.css">
+<style>
+:root{--acc:#0d9488;--acc2:#14b8a6;--tx:#0f172a;--mut:#64748b;--bd:#d1fae5;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--tx);min-height:100vh;background:radial-gradient(900px 500px at 10% -10%,#99f6e455,transparent),radial-gradient(800px 500px at 100% 0%,#bbf7d055,transparent),#f0fdfa}
+button{font:inherit;cursor:pointer}input,select,textarea{font:inherit;color:var(--tx)}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+@keyframes ecg{to{stroke-dashoffset:0}}
+@keyframes pulseR{0%,100%{box-shadow:0 0 0 0 #dc262688}50%{box-shadow:0 0 0 10px #dc262600}}
+@keyframes ring{0%{transform:scale(.8);opacity:.6}100%{transform:scale(2.2);opacity:0}}
+.wrap{max-width:1500px;margin:0 auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px}
+.st{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:20px;background:var(--card);border:1px solid var(--bd);box-shadow:0 10px 24px -18px #0d9488;animation:up .5s both;transition:transform .25s}
+.st:hover{transform:translateY(-4px)}
+.st .i{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 15%,transparent)}
+.st b{font-size:28px;line-height:1;display:block}.st small{color:var(--mut);font-weight:500}
+.grid3{display:grid;grid-template-columns:340px minmax(0,1fr) 330px;gap:16px;align-items:start}
+@media(max-width:1200px){.grid3{grid-template-columns:320px minmax(0,1fr)}.risk{grid-column:1/-1;position:static!important}}
+@media(max-width:820px){.grid3{grid-template-columns:1fr}}
+.pn{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:18px;box-shadow:0 14px 30px -22px #0d9488;animation:up .5s both}
+.pn h3{margin:0 0 12px;font-size:15px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.pn h3 .sp{flex:1}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--acc2),var(--acc));box-shadow:0 10px 20px -10px var(--acc);transition:transform .15s,filter .2s;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.07)}.btn:active{transform:scale(.96)}.btn:disabled{opacity:.5;pointer-events:none}
+.btn.ghost{background:#f0fdfa;color:var(--acc);box-shadow:none;border:1px solid var(--bd)}.btn.sm{padding:6px 12px;font-size:13px;border-radius:10px}
+.btn.tv{background:linear-gradient(135deg,#22c55e,#15803d)}
+.in{width:100%;padding:11px 13px;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;transition:border-color .2s,box-shadow .2s}
+.in:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px #14b8a62e}
+.lb{display:block;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.fc{position:relative;display:grid;grid-template-columns:auto 1fr;gap:12px;padding:13px;border-radius:16px;border:1.5px solid var(--bd);margin-bottom:10px;background:#fff;animation:slideL .4s both;transition:transform .2s,border-color .2s,box-shadow .2s}
+.fc:hover{transform:translateX(4px);border-color:var(--acc2)}.fc.on{border-color:var(--acc);background:#f0fdfa;box-shadow:0 8px 20px -12px var(--acc)}
+.senha{min-width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(135deg,#0d9488,#115e59)}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--c,#64748b) 16%,transparent);color:var(--c,#64748b)}
+.esp{font-variant-numeric:tabular-nums}
+.vazio{text-align:center;padding:28px 10px;color:var(--mut)}
+.vazio .e{font-size:44px;display:block;animation:beat 1.6s infinite}
+.ph{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;color:#fff;background:linear-gradient(120deg,#0f766e,#14b8a6);margin-bottom:16px}
+.ph .av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:#ffffff2e}
+.ph input{background:#ffffff26;border:1px solid #ffffff55;color:#fff}.ph input::placeholder{color:#d1fae5}
+.sec{margin-bottom:20px}.sec>h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);display:flex;align-items:center;gap:8px}
+.sec>h4::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--bd),transparent)}
+.vit{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.vt{position:relative;padding:12px;border-radius:16px;border:2px solid var(--bd);background:#fff;transition:border-color .3s,background .3s,transform .2s}
+.vt:focus-within{transform:translateY(-2px)}
+.vt .h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mut)}
+.vt input{width:100%;border:0;outline:0;background:transparent;font-size:26px;font-weight:800;padding:4px 0;letter-spacing:-.02em}
+.vt .u{font-size:12px;color:var(--mut);font-weight:600}
+.vt.n1{border-color:#fcd34d;background:#fffbeb}.vt.n2{border-color:#fca5a5;background:#fef2f2;animation:pulseR 1.6s infinite}.vt.n0.has{border-color:#86efac;background:#f0fdf4}
+.vt.pa{grid-column:span 2}.pa .dual{display:flex;align-items:baseline;gap:4px}.pa .dual input{width:70px}.pa .dual span{font-size:24px;color:var(--mut)}
+.dor{display:grid;grid-template-columns:repeat(11,1fr);gap:6px}
+.dor button{border:2px solid transparent;border-radius:12px;padding:8px 0;background:color-mix(in srgb,var(--c) 18%,#fff);transition:transform .15s,border-color .2s;display:grid;gap:2px;justify-items:center}
+.dor button span{font-size:20px}.dor button b{font-size:12px;color:var(--mut)}
+.dor button:hover{transform:translateY(-3px) scale(1.08)}.dor button.on{border-color:var(--c);background:var(--c);transform:scale(1.12)}.dor button.on b{color:#fff}
+.tg{display:flex;flex-wrap:wrap;gap:8px}
+.tag{border:1.5px solid #cbd5e1;background:#fff;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:600;color:#475569;transition:all .2s}
+.tag:hover{border-color:var(--acc)}.tag.on{background:var(--acc);border-color:var(--acc);color:#fff;transform:scale(1.05)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.g2{grid-template-columns:1fr}}
+.risk{position:sticky;top:14px}
+.gauge{position:relative;width:100%;max-width:290px;margin:0 auto}
+.needle{transform-origin:100px 100px;transition:transform .9s cubic-bezier(.34,1.5,.64,1)}
+.rk{margin-top:6px;padding:14px;border-radius:16px;text-align:center;font-weight:900;font-size:22px;letter-spacing:.04em;text-transform:uppercase;color:#fff}
+.rk.verde{background:linear-gradient(135deg,#22c55e,#15803d)}.rk.amarelo{background:linear-gradient(135deg,#fbbf24,#d97706)}.rk.vermelho{background:linear-gradient(135deg,#ef4444,#991b1b);animation:pulseR 1.4s infinite}
+.mot{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:8px 10px;border-radius:10px;background:#f8fafc;margin-top:8px;animation:pop .3s both}
+.hb{width:84px;height:84px;margin:6px auto 10px;position:relative;display:grid;place-items:center;font-size:40px}
+.hb::before,.hb::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--acc2);animation:ring 2.4s infinite}.hb::after{animation-delay:1.2s}
+.rip{position:absolute;border-radius:50%;width:40px;height:40px;margin:-20px;background:#fff6;transform:scale(0);animation:rp .6s linear;pointer-events:none}@keyframes rp{to{transform:scale(4);opacity:0}}
+</style>
+</head>
+<body>
+<header id="topbar" data-icon="🩺" data-title="Estação de Enfermagem" data-sub="Triagem e classificação de risco" data-tv="1"></header>
+
+<div class="wrap">
+  <div class="stats" id="stats"></div>
+  <div class="grid3">
+    <section class="pn" style="animation-delay:.05s">
+      <h3>📋 Fila de triagem <span class="sp"></span><span class="chip" id="qtd" style="--c:#0d9488">0</span></h3>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <input class="in" id="busca" placeholder="🔎 Buscar paciente…" style="flex:1">
+        <input class="in" id="sala" value="01" title="Sala de triagem" style="width:64px;text-align:center;font-weight:800">
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn sm" id="proximo" style="flex:1">📣 Chamar próximo</button><button class="btn ghost sm" id="avulsa">＋ Avulsa</button></div>
+      <div id="fila"></div>
+      <h3 style="margin-top:20px">🕘 Triados recentemente</h3>
+      <div id="recentes"></div>
+    </section>
+
+    <section class="pn" id="ficha" style="animation-delay:.1s"></section>
+
+    <aside class="pn risk" style="animation-delay:.15s">
+      <h3>🚦 Classificação de risco</h3>
+      <div class="gauge"><svg viewBox="0 0 200 118" id="gauge"></svg></div>
+      <div class="rk verde" id="rk">Verde</div>
+      <div id="mot"></div>
+      <div style="margin-top:14px"><label class="lb">Elevar classificação (opcional)</label>
+        <select class="in" id="manual"><option value="">Automática</option><option value="amarelo">Elevar para amarelo</option><option value="vermelho">Elevar para vermelho</option></select></div>
+      <button class="btn" id="salvar" style="width:100%;margin-top:12px;padding:14px" disabled>✅ Concluir triagem</button>
+      <small style="display:block;margin-top:10px;color:var(--mut);text-align:center">A classificação automática nunca pode ser reduzida.</small>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+const $ = (s, r = document) => r.querySelector(s);
+const SINT = { "": "Selecione a queixa…", dor_cabeca: "Dor de cabeça", dor_abdominal: "Dor abdominal", dor_leve: "Dor leve", resfriado: "Resfriado", coriza: "Coriza", tosse: "Tosse", febre: "Febre", vomito: "Vômito", diarreia: "Diarreia", trauma: "Trauma / queda", falta_ar_moderada: "Falta de ar moderada", falta_ar_grave: "Falta de ar grave", infarto: "Suspeita de infarto", avc: "Suspeita de AVC", convulsao: "Convulsão", hemorragia: "Hemorragia", outro: "Outro motivo" };
+const COMORB = ["Hipertensão", "Diabetes", "Asma / DPOC", "Cardiopatia", "Gestante", "Imunossuprimido", "Idoso frágil", "Renal crônico"];
+const VITAIS = [
+  { k: "temperatura", l: "Temperatura", u: "°C", i: "🌡️", step: "0.1", ph: "36.5" }, { k: "pa", l: "Pressão arterial", u: "mmHg", i: "🩸", dual: true },
+  { k: "fc", l: "Freq. cardíaca", u: "bpm", i: "❤️", ph: "80" }, { k: "fr", l: "Freq. respiratória", u: "irpm", i: "🫁", ph: "16" },
+  { k: "spo2", l: "Saturação O₂", u: "%", i: "💨", ph: "98" }, { k: "glicemia", l: "Glicemia", u: "mg/dL", i: "🍬", ph: "—" },
+  { k: "peso", l: "Peso", u: "kg", i: "⚖️", step: "0.1", ph: "70" }, { k: "altura", l: "Altura", u: "cm", i: "📏", ph: "170" }
+];
+const FACES = ["😀", "🙂", "🙂", "😐", "😐", "😕", "😟", "😣", "😖", "😫", "😭"];
+const FCOR = ["#22c55e", "#4ade80", "#84cc16", "#bef264", "#facc15", "#fbbf24", "#fb923c", "#f97316", "#ef4444", "#dc2626", "#991b1b"];
+let fila = [], triagens = [], sel = null, dor = null, comorb = new Set(), enviando = false;
+
+// classificação (espelha a do servidor, que é a referência final)
+function classificar(v, sint) {
+  const m = []; let nivel = 0; const lv = {};
+  const marca = (n, k, msg) => { m.push([n, msg]); lv[k] = Math.max(lv[k] || 0, n); if (n > nivel) nivel = n; };
+  const { temperatura: t, spo2, fc, fr, pas, pad, glicemia: g, dor: d } = v, has = (x) => x !== null && x !== undefined;
+  if (has(t)) { if (t >= 39) marca(2, "temperatura", `Febre alta (${t} °C)`); else if (t >= 38) marca(1, "temperatura", `Febre (${t} °C)`); else if (t < 35 && t > 25) marca(2, "temperatura", `Hipotermia (${t} °C)`); }
+  if (has(spo2)) { if (spo2 < 90) marca(2, "spo2", `Saturação crítica (${spo2}%)`); else if (spo2 < 94) marca(1, "spo2", `Saturação baixa (${spo2}%)`); }
+  if (has(fc)) { if (fc < 40 || fc > 140) marca(2, "fc", `Frequência cardíaca crítica (${fc} bpm)`); else if (fc < 50 || fc >= 120) marca(1, "fc", `Frequência cardíaca alterada (${fc} bpm)`); }
+  if (has(fr)) { if (fr > 30 || fr < 8) marca(2, "fr", `Frequência respiratória crítica (${fr} irpm)`); else if (fr >= 25) marca(1, "fr", `Respiração acelerada (${fr} irpm)`); }
+  if (has(pas)) { if (pas < 90 || pas >= 200) marca(2, "pa", `Pressão sistólica crítica (${pas} mmHg)`); else if (pas >= 180 || pas < 100) marca(1, "pa", `Pressão sistólica alterada (${pas} mmHg)`); }
+  if (has(pad) && pad >= 120) marca(1, "pa", `Pressão diastólica elevada (${pad} mmHg)`);
+  if (has(g)) { if (g < 54 || g > 400) marca(2, "glicemia", `Glicemia crítica (${g} mg/dL)`); else if (g < 70 || g >= 250) marca(1, "glicemia", `Glicemia alterada (${g} mg/dL)`); }
+  if (has(d) && d >= 7) marca(1, "dor", `Dor intensa (${d}/10)`);
+  if (["infarto", "avc", "convulsao", "hemorragia", "falta_ar_grave"].includes(sint)) marca(2, "queixa", "Queixa de alto risco");
+  else if (["falta_ar_moderada", "vomito"].includes(sint)) marca(1, "queixa", "Queixa que exige atenção");
+  return { nivel, lv, motivos: m };
+}
+const num = (el) => { const v = el ? el.value.trim().replace(",", ".") : ""; return v === "" || isNaN(Number(v)) ? null : Number(v); };
+function ler() {
+  const f = $("#ficha"), g = (k) => num($("#v_" + k, f));
+  return { temperatura: g("temperatura"), pas: g("pas"), pad: g("pad"), fc: g("fc"), fr: g("fr"), spo2: g("spo2"), glicemia: g("glicemia"), peso: g("peso"), altura: g("altura"), dor };
+}
+
+// medidor
+const pt = (r, a) => [100 + r * Math.cos((Math.PI * a) / 180), 100 - r * Math.sin((Math.PI * a) / 180)];
+const arco = (a0, a1, cor) => { const [x0, y0] = pt(80, a0), [x1, y1] = pt(80, a1); return `<path d="M${x0} ${y0} A80 80 0 0 1 ${x1} ${y1}" fill="none" stroke="${cor}" stroke-width="20"/>`; };
+$("#gauge").innerHTML = arco(178, 122, "#22c55e") + arco(118, 62, "#fbbf24") + arco(58, 2, "#ef4444") +
+  `<g class="needle" id="needle" style="transform:rotate(-60deg)"><line x1="100" y1="100" x2="100" y2="34" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="9" fill="#0f172a"/></g>`;
+
+function atualizarRisco() {
+  const v = ler(), sint = sel && $("#sint") ? $("#sint").value : "";
+  const c = classificar(v, sint), manual = $("#manual").value, pesos = { verde: 0, amarelo: 1, vermelho: 2 };
+  let n = c.nivel; if (manual && pesos[manual] > n) n = pesos[manual];
+  const nome = ["verde", "amarelo", "vermelho"][n];
+  $("#needle").style.transform = `rotate(${[-60, 0, 60][n]}deg)`;
+  $("#rk").className = "rk " + nome; $("#rk").textContent = nome;
+  const ms = c.motivos.map((x) => `<div class="mot"><span>${x[0] === 2 ? "🔴" : "🟡"}</span><span>${esc(x[1])}</span></div>`);
+  if (manual && pesos[manual] > c.nivel) ms.push(`<div class="mot"><span>✋</span><span>Elevada manualmente pela enfermagem</span></div>`);
+  $("#mot").innerHTML = ms.length ? ms.join("") : `<div class="mot"><span>✅</span><span>${sel ? "Sem sinais de alerta até agora." : "Selecione um paciente para iniciar."}</span></div>`;
+  document.querySelectorAll("#ficha .vt").forEach((el) => {
+    const k = el.dataset.k, tem = [...el.querySelectorAll("input")].some((i) => i.value !== "");
+    el.className = "vt n" + (c.lv[k] || 0) + (tem ? " has" : "") + (k === "pa" ? " pa" : "");
+  });
+  const imc = v.peso && v.altura ? v.peso / Math.pow(v.altura / 100, 2) : null, e = $("#imc");
+  if (e) e.innerHTML = imc ? `<span class="chip" style="--c:${imc < 18.5 || imc >= 30 ? "#f59e0b" : "#16a34a"}">IMC ${imc.toFixed(1)}</span>` : "";
+  $("#salvar").disabled = !sel || enviando;
+}
+
+// ficha
+function renderFicha() {
+  const f = $("#ficha");
+  if (!sel) {
+    f.innerHTML = `<div class="vazio" style="padding:60px 20px"><div class="hb">🩺</div><h3 style="justify-content:center;font-size:20px">Pronto para triar</h3>
+      <p>Escolha um paciente da fila ou chame o próximo.<br>Os sinais vitais definem a cor de risco em tempo real.</p>
+      <svg viewBox="0 0 400 50" style="width:100%;max-width:380px;margin-top:10px"><polyline fill="none" stroke="#14b8a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="700" stroke-dashoffset="700" style="animation:ecg 3s linear infinite" points="0,25 80,25 100,25 115,6 130,44 145,25 220,25 240,25 255,10 270,40 285,25 400,25"/></svg></div>`;
+    dor = null; comorb = new Set(); atualizarRisco(); return;
+  }
+  f.innerHTML = `
+    <div class="ph"><div class="av">${esc((sel.nome || "+").trim().slice(0, 2).toUpperCase())}</div>
+      <div style="flex:1;min-width:0">${sel.avulso ? `<input class="in" id="nomeAv" placeholder="Nome do paciente (triagem avulsa)">` : `<b style="font-size:20px">${esc(sel.nome)}</b>`}
+        <div style="opacity:.9;font-size:13px;margin-top:2px">${sel.senha ? "Senha " + esc(sel.senha) + " • " : ""}${esc(sel.tipo || "")}${sel.queixa ? " • “" + esc(sel.queixa) + "”" : ""}</div></div>
+      <button class="btn ghost sm" id="cancela">✕ Cancelar</button></div>
+    <div class="sec"><h4>Sinais vitais</h4><div class="vit">${VITAIS.map((v) => v.dual
+      ? `<div class="vt pa" data-k="pa"><div class="h"><span>${v.i}</span>${v.l}</div><div class="dual"><input id="v_pas" inputmode="numeric" placeholder="120"><span>/</span><input id="v_pad" inputmode="numeric" placeholder="80"></div><span class="u">${v.u}</span></div>`
+      : `<div class="vt" data-k="${v.k}"><div class="h"><span>${v.i}</span>${v.l}</div><input id="v_${v.k}" inputmode="decimal" placeholder="${v.ph}"><span class="u">${v.u}</span></div>`).join("")}</div><div id="imc" style="margin-top:8px"></div></div>
+    <div class="sec"><h4>Escala de dor</h4><div class="dor">${FACES.map((fc, i) => `<button type="button" data-d="${i}" style="--c:${FCOR[i]}"><span>${fc}</span><b>${i}</b></button>`).join("")}</div></div>
+    <div class="sec"><h4>Queixa principal</h4><div class="g2"><div><label class="lb">Classificação da queixa</label><select class="in" id="sint">${Object.entries(SINT).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
+      <div><label class="lb">Descrição</label><input class="in" id="queixa" maxlength="300" value="${esc(sel.queixa || "")}" placeholder="Relato do paciente"></div></div></div>
+    <div class="sec"><h4>Histórico do paciente</h4><label class="lb">Comorbidades</label><div class="tg">${COMORB.map((c) => `<button type="button" class="tag" data-c="${c}">${c}</button>`).join("")}</div>
+      <div class="g2" style="margin-top:12px"><div><label class="lb">Alergias</label><input class="in" id="alergia" list="al" placeholder="Ex.: dipirona, penicilina"><datalist id="al"><option>Nenhuma conhecida</option><option>Dipirona</option><option>Penicilina</option><option>AAS</option><option>Látex</option></datalist></div>
+      <div><label class="lb">Medicações em uso</label><input class="in" id="muso" maxlength="300" placeholder="Ex.: losartana 50mg"></div></div></div>
+    <div class="sec"><h4>Observações da enfermagem</h4><textarea class="in" id="obs" rows="3" maxlength="500" placeholder="Informações adicionais para o médico"></textarea></div>`;
+  f.querySelectorAll(".vt input").forEach((i) => (i.oninput = atualizarRisco));
+  $("#sint", f).onchange = atualizarRisco;
+  f.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { const n = Number(b.dataset.d); dor = dor === n ? null : n; f.querySelectorAll("[data-d]").forEach((x) => x.classList.toggle("on", Number(x.dataset.d) === dor)); atualizarRisco(); }));
+  f.querySelectorAll("[data-c]").forEach((b) => (b.onclick = () => { comorb.has(b.dataset.c) ? comorb.delete(b.dataset.c) : comorb.add(b.dataset.c); b.classList.toggle("on"); }));
+  $("#cancela", f).onclick = () => { sel = null; $("#manual").value = ""; renderFila(); renderFicha(); };
+  if (sel.avulso) $("#nomeAv", f).oninput = (e) => (sel.nome = e.target.value);
+  const first = $("#v_temperatura", f); if (first) first.focus();
+  atualizarRisco();
+}
+
+// fila e estatísticas
+const minutos = (iso) => Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+const hhmm = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`);
+function renderFila() {
+  const q = $("#busca").value.trim().toLowerCase();
+  const lista = fila.filter((p) => !q || String(p.nome).toLowerCase().includes(q));
+  $("#qtd").textContent = fila.length;
+  $("#fila").innerHTML = lista.length ? lista.map((p, i) => { const m = minutos(p.createdAt), c = m > 30 ? "#dc2626" : m > 15 ? "#f59e0b" : "#0d9488";
+    return `<div class="fc ${sel && sel.id === p.id ? "on" : ""}" style="animation-delay:${Math.min(i, 8) * 45}ms"><div class="senha">${esc(p.senha || "—")}</div>
+      <div style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.nome)}</b>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:3px 0"><span class="chip" style="--c:#64748b">${esc(p.tipo || "—")}</span><span class="chip esp" style="--c:${c}">⏱ ${hhmm(m)}</span>${p.origem === "autoatendimento" ? `<span class="chip" style="--c:#7c3aed">📱 check-in</span>` : ""}</div>
+      ${p.queixa ? `<div style="font-size:12px;color:var(--mut);margin-bottom:6px">“${esc(p.queixa)}”</div>` : ""}
+      <div style="display:flex;gap:6px"><button class="btn sm" data-i="${p.id}">Iniciar triagem</button><button class="btn tv sm" data-t="${p.id}" title="Chamar na TV">📺</button></div></div></div>`; }).join("")
+    : `<div class="vazio"><span class="e">🎉</span>Nenhum paciente aguardando.</div>`;
+  $("#fila").querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => iniciar(fila.find((x) => String(x.id) === b.dataset.i))));
+  $("#fila").querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => chamar(fila.find((x) => String(x.id) === b.dataset.t))));
+}
+function renderRecentes() {
+  const hoje = new Date().toDateString(), cor = { verde: "#16a34a", amarelo: "#d97706", vermelho: "#dc2626" };
+  const rec = triagens.filter((t) => new Date(t.createdAt).toDateString() === hoje).slice(-6).reverse();
+  $("#recentes").innerHTML = rec.length ? rec.map((t) => `<div class="fc" style="padding:9px 12px;margin-bottom:8px"><span style="width:14px;height:14px;border-radius:50%;margin-top:4px;background:${cor[t.risco] || "#94a3b8"}"></span>
+    <div style="min-width:0"><b style="font-size:14px">${esc(t.nome)}</b><div style="font-size:12px;color:var(--mut)">${new Date(t.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} • ${esc(SINT[t.sintoma] || t.sintoma || "—")}</div></div></div>`).join("") : `<div class="vazio" style="padding:12px">Nenhuma triagem hoje.</div>`;
+}
+function renderStats() {
+  const hoje = new Date().toDateString(), tr = triagens.filter((t) => new Date(t.createdAt).toDateString() === hoje);
+  const espera = fila.length ? Math.round(fila.reduce((s, p) => s + minutos(p.createdAt), 0) / fila.length) : 0;
+  const it = [["👥", fila.length, "Aguardando triagem", "#0d9488"], ["✅", tr.length, "Triados hoje", "#16a34a"], ["🚨", tr.filter((t) => t.risco === "vermelho").length, "Casos vermelhos hoje", "#dc2626"], ["⏱️", hhmm(espera), "Espera média na fila", "#f59e0b"]];
+  $("#stats").innerHTML = it.map((x, i) => `<div class="st" style="--c:${x[3]};animation-delay:${i * 60}ms"><div class="i">${x[0]}</div><div><b>${x[1]}</b><small>${x[2]}</small></div></div>`).join("");
+}
+async function carregar() {
+  try {
+    const [p, t] = await Promise.all([fetch("/pacientes").then((r) => r.json()), fetch("/triagens").then((r) => r.json())]);
+    fila = p.filter((x) => x.status === "triagem" && Date.now() - new Date(x.createdAt) < 864e5).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+    triagens = t; renderStats(); renderFila(); renderRecentes();
+  } catch (_) { $("#fila").innerHTML = `<div class="vazio">❌ Erro ao carregar a fila.</div>`; }
+}
+
+// ações
+function iniciar(p) { sel = p; dor = null; comorb = new Set(); $("#manual").value = ""; renderFila(); renderFicha(); if (innerWidth < 1200) $("#ficha").scrollIntoView({ behavior: "smooth" }); }
+async function chamar(p) {
+  const sala = $("#sala").value || "01";
+  const r = await fetch("/tv/chamar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ localTipo: "TRIAGEM", localNumero: sala, paciente: p.nome }) });
+  r.ok ? toast(`✅ ${p.nome} chamado(a) na TV — Triagem ${sala}`, "ok") : toast("❌ Erro ao chamar paciente", "err");
+}
+$("#proximo").onclick = async () => { if (!fila.length) return toast("⚠️ Nenhum paciente aguardando.", "warn"); await chamar(fila[0]); iniciar(fila[0]); };
+$("#avulsa").onclick = () => iniciar({ id: "avulso", avulso: true, nome: "" });
+$("#busca").oninput = renderFila; $("#manual").onchange = atualizarRisco;
+$("#salvar").onclick = async () => {
+  const f = $("#ficha"), v = ler();
+  if (!sel || !sel.nome || !sel.nome.trim()) return toast("⚠️ Informe o nome do paciente.", "warn");
+  if (v.temperatura === null) return toast("⚠️ Informe a temperatura.", "warn");
+  const sint = $("#sint", f).value;
+  if (!sint && !$("#queixa", f).value.trim()) return toast("⚠️ Informe a queixa principal.", "warn");
+  enviando = true; atualizarRisco();
+  try {
+    const r = await fetch("/triagem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      nome: sel.nome, sintoma: sint, queixa: $("#queixa", f).value, ...v, alergia: $("#alergia", f).value, comorbidades: [...comorb],
+      medicacoesUso: $("#muso", f).value, observacao: $("#obs", f).value, riscoManual: $("#manual").value }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro || "Erro ao salvar");
+    toast(`✅ Triagem de ${d.nome} concluída — risco ${d.risco.toUpperCase()}. Encaminhado ao médico.`, "ok");
+    sel = null; $("#manual").value = ""; renderFicha(); await carregar();
+  } catch (e) { toast("❌ " + e.message, "err"); }
+  enviando = false; atualizarRisco();
+};
+document.addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (!b) return; const r = b.getBoundingClientRect(), s = document.createElement("span"); s.className = "rip"; s.style.left = e.clientX - r.left + "px"; s.style.top = e.clientY - r.top + "px"; b.appendChild(s); setTimeout(() => s.remove(), 600); });
+
+renderFicha(); carregar(); setInterval(carregar, 10000);
+})();
+</script>
+<script src="/js/admin-hotkey.js"></script>
+</body>
+</html>
